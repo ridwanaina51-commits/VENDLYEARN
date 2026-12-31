@@ -1,0 +1,1036 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VENDLYEARN - Earn Rewards</title>
+
+<style>
+:root{
+  --red:#a20e20;
+  --dark:#570914;
+  --gold:#d9ad62;
+  --cream:#fffaf5;
+  --white:#ffffff;
+  --green:#16834a;
+  --text:#292020;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:var(--cream);
+  color:var(--text);
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.hidden{display:none!important}
+
+/* HEADER */
+header{
+  background:var(--red);
+  color:white;
+  padding:16px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:20px;align-items:center}
+nav a{font-size:14px;font-weight:bold}
+.btn{
+  border:0;
+  padding:12px 19px;
+  border-radius:7px;
+  font-weight:bold;
+}
+.btn-gold{background:var(--gold);color:var(--dark)}
+.btn-red{background:var(--red);color:white}
+.btn-green{background:var(--green);color:white}
+.btn-light{background:white;color:var(--red);border:1px solid #eee}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* HERO */
+.hero{
+  background:linear-gradient(130deg,#570914,#a20e20);
+  color:white;
+  padding:75px 7%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:35px;
+  min-height:390px;
+}
+.hero-content{max-width:600px}
+.hero h1{font-size:43px;line-height:1.15;margin-bottom:18px}
+.hero p{font-size:17px;line-height:1.7;margin-bottom:25px;color:#fff0e8}
+.hero-art{
+  font-size:120px;
+  text-align:center;
+  min-width:200px;
+  filter:drop-shadow(0 10px 15px #30000055);
+}
+.santa-sticker{
+  position:fixed;
+  right:12px;
+  bottom:12px;
+  font-size:34px;
+  z-index:5;
+  pointer-events:none;
+}
+
+/* GENERAL SECTIONS */
+section{padding:55px 7%}
+.section-title{text-align:center;margin-bottom:30px}
+.section-title h2{font-size:29px;color:var(--dark);margin-bottom:10px}
+.section-title p{color:#777;line-height:1.6}
+.features,.vip-grid,.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:18px;
+}
+.feature,.vip-card,.stat-card,.panel{
+  background:white;
+  padding:22px;
+  border-radius:13px;
+  box-shadow:0 4px 18px #57091410;
+  border:1px solid #f1e7e3;
+}
+.feature{text-align:center}
+.feature .emoji{font-size:35px;margin-bottom:12px}
+.feature h3{color:var(--dark);margin-bottom:8px}
+.feature p{color:#777;line-height:1.5;font-size:14px}
+.about{text-align:center;background:#fff2ed;line-height:1.8}
+footer{
+  background:var(--dark);
+  color:white;
+  padding:30px 7%;
+  text-align:center;
+  line-height:1.8;
+}
+
+/* AUTH MODAL */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:#160306bb;
+  z-index:20;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:15px;
+  overflow:auto;
+}
+.overlay.show{display:flex}
+.auth-box{
+  background:white;
+  width:100%;
+  max-width:430px;
+  border-radius:15px;
+  padding:25px;
+  position:relative;
+  margin:auto;
+}
+.auth-box h2{color:var(--dark);margin-bottom:8px}
+.auth-box p{color:#777;margin-bottom:18px;font-size:14px}
+.close{
+  position:absolute;
+  right:17px;
+  top:14px;
+  border:0;
+  background:none;
+  font-size:25px;
+  color:#777;
+}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.field input,.field select{
+  width:100%;
+  padding:13px;
+  border:1px solid #ddd;
+  border-radius:7px;
+  outline:none;
+  background:white;
+}
+.field input:focus,.field select:focus{border-color:var(--red)}
+.full{width:100%}
+.switch{text-align:center;margin-top:16px;font-size:14px}
+.switch a{color:var(--red);font-weight:bold}
+
+/* DASHBOARD */
+#memberDashboard{min-height:100vh;background:#fff8f4}
+.dash-header{
+  background:var(--red);
+  color:white;
+  padding:17px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+.dash-header h2{font-size:21px}
+.dash-wrap{max-width:1100px;margin:auto;padding:25px 16px 100px}
+.welcome{
+  background:linear-gradient(120deg,#570914,#a20e20);
+  color:white;
+  padding:25px;
+  border-radius:15px;
+  margin-bottom:20px;
+}
+.welcome h2{margin-bottom:8px}
+.welcome p{color:#ffe5df}
+.stats-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-bottom:22px}
+.stat-card{padding:18px}
+.stat-card small{color:#777}
+.stat-card h2{color:var(--red);margin-top:9px;font-size:23px}
+.panel{margin-bottom:20px}
+.panel h3{color:var(--dark);margin-bottom:15px}
+.panel p{line-height:1.6}
+.vip-card{border-top:4px solid var(--gold)}
+.vip-card h3{color:var(--dark);margin-bottom:12px}
+.vip-price{font-size:24px;color:var(--red);font-weight:900;margin:10px 0}
+.vip-reward{font-size:15px;margin-bottom:15px;color:#555}
+.vip-card button{width:100%}
+.status{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+  background:#fff0d8;
+  color:#8a5a00;
+}
+.status.active{background:#e0f6e8;color:#16733d}
+.status.pending{background:#fff0d8;color:#8a5a00}
+.status.rejected{background:#ffe2e2;color:#a20e20}
+.notice{
+  background:#fff4dc;
+  border-left:4px solid var(--gold);
+  padding:13px;
+  border-radius:6px;
+  font-size:13px;
+  line-height:1.6;
+  margin:12px 0;
+}
+.action-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
+}
+.action-grid button{width:100%}
+.claim-box{
+  background:#fff5e7;
+  border:1px dashed var(--gold);
+  padding:20px;
+  border-radius:10px;
+  text-align:center;
+}
+.claim-box h2{color:var(--red);font-size:27px;margin:10px}
+.claim-time{font-weight:bold;color:var(--dark);margin:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:11px 8px;border-bottom:1px solid #eee;text-align:left}
+th{color:var(--dark)}
+.table-wrap{overflow-x:auto}
+.bottom-nav{
+  position:fixed;
+  bottom:0;left:0;right:0;
+  background:white;
+  box-shadow:0 -3px 15px #00000012;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 5px;
+  z-index:10;
+}
+.bottom-nav button{
+  background:none;border:0;color:#6a5555;
+  font-size:12px;font-weight:bold;
+}
+.bottom-nav span{display:block;font-size:20px;margin-bottom:4px}
+.message{font-size:13px;margin-top:10px;line-height:1.5}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+
+@media(max-width:700px){
+  header{padding:14px 5%}
+  nav{gap:10px}
+  nav a{display:none}
+  .hero{padding:55px 7%;text-align:center;flex-direction:column}
+  .hero h1{font-size:33px}
+  .hero-art{font-size:90px}
+  section{padding:42px 5%}
+  .dash-header{padding:15px}
+  .dash-header h2{font-size:18px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- PUBLIC HOMEPAGE -->
+<div id="publicSite">
+
+<header>
+  <div class="logo">VENDLY<span>EARN</span> 🎄</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#features">Features</a>
+    <a href="#about">About</a>
+    <button class="btn btn-gold" onclick="showAuth('login')">Login</button>
+    <button class="btn btn-light" onclick="showAuth('register')">Sign Up</button>
+  </nav>
+</header>
+
+<div class="hero" id="home">
+  <div class="hero-content">
+    <h1>Welcome to VENDLYEARN 🎅</h1>
+    <p>
+      Welcome to VENDLYEARN. Create your account, explore available
+      tasks, view VIP packages and manage your member dashboard.
+    </p>
+    <button class="btn btn-gold" onclick="showAuth('register')">
+      Get Started
+    </button>
+    <button class="btn btn-light" onclick="showAuth('login')">
+      Login
+    </button>
+  </div>
+  <div class="hero-art">🎅🎄🎁</div>
+</div>
+
+<section id="features">
+  <div class="section-title">
+    <h2>Our Features</h2>
+    <p>Explore the features available on VENDLYEARN.</p>
+  </div>
+  <div class="features">
+    <div class="feature">
+      <div class="emoji">🎁</div>
+      <h3>Daily Rewards</h3>
+      <p>View your available daily reward and claim status.</p>
+    </div>
+    <div class="feature">
+      <div class="emoji">⭐</div>
+      <h3>VIP Packages</h3>
+      <p>Explore the different VIP package levels.</p>
+    </div>
+    <div class="feature">
+      <div class="emoji">👥</div>
+      <h3>Invite Friends</h3>
+      <p>Share your referral code with friends.</p>
+    </div>
+    <div class="feature">
+      <div class="emoji">💳</div>
+      <h3>Wallet</h3>
+      <p>View your balance and withdrawal section.</p>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="section-title">
+    <h2>About VENDLYEARN</h2>
+  </div>
+  <p>
+    VENDLYEARN is a rewards platform demonstration where members
+    can explore VIP levels, daily claim features, tasks and wallet
+    functions.
+  </p>
+</section>
+
+<section style="text-align:center">
+  <div class="section-title">
+    <h2>Join VENDLYEARN Today</h2>
+    <p>Create your account to access the member dashboard.</p>
+  </div>
+  <button class="btn btn-red" onclick="showAuth('register')">
+    Create Account
+  </button>
+</section>
+
+<footer>
+  <h2>VENDLYEARN 🎄</h2>
+  <p>Thank you for visiting VENDLYEARN.</p>
+  <p>© 2026 VENDLYEARN. All rights reserved.</p>
+</footer>
+</div>
+
+<!-- LOGIN / REGISTER -->
+<div class="overlay" id="authOverlay">
+  <div class="auth-box">
+    <button class="close" onclick="closeAuth()">×</button>
+
+    <div id="loginSection">
+      <h2>Welcome Back</h2>
+      <p>Login to your VENDLYEARN account.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label>Email or Username</label>
+          <input id="loginIdentity" required placeholder="Enter email or username">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="loginPassword" type="password" required placeholder="Enter password">
+        </div>
+        <button class="btn btn-red full" type="submit">Login</button>
+      </form>
+      <div class="switch">
+        Don't have an account?
+        <a href="#" onclick="showAuth('register');return false">Register</a>
+      </div>
+    </div>
+
+    <div id="registerSection" class="hidden">
+      <h2>Create Account</h2>
+      <p>Register to join VENDLYEARN.</p>
+      <form id="registerForm">
+        <div class="field">
+          <label>Full Name</label>
+          <input id="fullName" required placeholder="Your full name">
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input id="registerEmail" type="email" required placeholder="Your email">
+        </div>
+        <div class="field">
+          <label>Username</label>
+          <input id="username" required placeholder="Choose a username">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="registerPassword" type="password" minlength="6" required placeholder="Create password">
+        </div>
+        <div class="field">
+          <label>Confirm Password</label>
+          <input id="confirmPassword" type="password" required placeholder="Confirm password">
+        </div>
+        <button class="btn btn-red full" type="submit">Create Account</button>
+      </form>
+      <div class="switch">
+        Already have an account?
+        <a href="#" onclick="showAuth('login');return false">Login</a>
+      </div>
+    </div>
+    <div id="authMessage" class="message"></div>
+  </div>
+</div>
+
+<!-- MEMBER DASHBOARD -->
+<div id="memberDashboard" class="hidden">
+  <div class="dash-header">
+    <h2>🎄 VENDLYEARN</h2>
+    <button class="btn btn-gold" onclick="logoutMember()">Logout</button>
+  </div>
+
+  <div class="dash-wrap">
+
+    <div class="welcome">
+      <h2>Welcome, <span id="memberName">Member</span> 🎅</h2>
+      <p>Your VENDLYEARN member dashboard.</p>
+      <p style="margin-top:10px">Account status:
+        <span class="status active">Active</span>
+      </p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <small>Wallet Balance</small>
+        <h2 id="memberBalance">₦0</h2>
+      </div>
+      <div class="stat-card">
+        <small>Total Earnings</small>
+        <h2 id="memberEarnings">₦0</h2>
+      </div>
+      <div class="stat-card">
+        <small>My VIP</small>
+        <h2 id="memberVip">None</h2>
+      </div>
+    </div>
+
+    <!-- WHATSAPP TASK -->
+    <div class="panel" id="whatsappPanel">
+      <h3>📢 Join Our WhatsApp Channel</h3>
+      <p>Join the VENDLYEARN WhatsApp channel and submit your request for the ₦300 reward.</p>
+      <div class="notice">
+        Your reward request will need to be verified before it can be credited.
+      </div>
+      <button class="btn btn-green" onclick="joinWhatsApp()">
+        Join WhatsApp Channel
+      </button>
+      <p id="whatsappStatus" class="message"></p>
+    </div>
+
+    <!-- VIP PACKAGES -->
+    <div class="panel" id="vipSection">
+      <h3>⭐ Choose Your VIP Package</h3>
+      <p style="margin-bottom:18px;color:#777">
+        Select a VIP package to submit your payment details for moderator review.
+      </p>
+
+      <div class="vip-grid" id="vipGrid"></div>
+    </div>
+
+    <!-- PAYMENT REQUEST -->
+    <div class="panel hidden" id="paymentPanel">
+      <h3>💳 VIP Payment Submission</h3>
+      <p id="selectedPackageText"></p>
+      <div class="notice">
+        Enter your payment reference or transaction details. Your request will remain pending until it is reviewed.
+      </div>
+      <form id="paymentForm">
+        <div class="field">
+          <label>Selected VIP Package</label>
+          <input id="paymentPackage" readonly>
+        </div>
+        <div class="field">
+          <label>Payment Reference / Transaction ID</label>
+          <input id="paymentReference" required placeholder="Enter payment reference">
+        </div>
+        <div class="field">
+          <label>Payment Method</label>
+          <select id="paymentMethod" required>
+            <option value="">Select payment method</option>
+            <option>Bank Transfer</option>
+            <option>OPay</option>
+            <option>Moniepoint</option>
+            <option>PalmPay</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <button class="btn btn-red full" type="submit">Submit Payment Details</button>
+        <button class="btn btn-light full" type="button" style="margin-top:9px" onclick="closePayment()">Cancel</button>
+      </form>
+      <p id="paymentMessage" class="message"></p>
+    </div>
+
+    <!-- ACTIVE VIP AND CLAIM -->
+    <div class="panel" id="claimSection">
+      <h3>🎁 Daily VIP Claim</h3>
+      <div class="claim-box">
+        <p>Your current daily reward</p>
+        <h2 id="dailyReward">₦0</h2>
+        <p id="claimVipText">No active VIP package</p>
+        <p class="claim-time" id="claimTimer">Choose a VIP package to begin.</p>
+        <button class="btn btn-red" id="claimButton" onclick="claimReward()" disabled>
+          Claim Daily Reward
+        </button>
+        <p id="claimMessage" class="message"></p>
+      </div>
+    </div>
+
+    <!-- INVITE -->
+    <div class="panel">
+      <h3>👥 Invite Friends</h3>
+      <p>Share your referral code with friends.</p>
+      <div class="field" style="margin-top:12px">
+        <input id="referralCode" readonly>
+      </div>
+      <button class="btn btn-red" onclick="copyReferral()">Copy Referral Code</button>
+    </div>
+
+    <!-- WITHDRAW -->
+    <div class="panel" id="withdrawSection">
+      <h3>💰 Withdraw Funds</h3>
+      <p>Minimum withdrawal amount: <strong>₦5,000</strong></p>
+      <div class="notice">
+        Withdrawal requests are recorded for review in this demonstration.
+      </div>
+      <form id="withdrawForm">
+        <div class="field">
+          <label>Amount (₦)</label>
+          <input id="withdrawAmount" type="number" min="5000" required placeholder="Minimum ₦5,000">
+        </div>
+        <div class="field">
+          <label>Bank</label>
+          <select id="withdrawBank" required>
+            <option value="">Select bank</option>
+            <option>OPay</option>
+            <option>Moniepoint</option>
+            <option>PalmPay</option>
+            <option>Access Bank</option>
+            <option>GTBank</option>
+            <option>First Bank</option>
+            <option>UBA</option>
+            <option>Zenith Bank</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Account Name</label>
+          <input id="withdrawName" required placeholder="Account holder name">
+        </div>
+        <div class="field">
+          <label>Account Number</label>
+          <input id="withdrawAccount" required maxlength="10" placeholder="10-digit account number">
+        </div>
+        <button class="btn btn-red full" type="submit">Submit Withdrawal Request</button>
+      </form>
+      <p id="withdrawMessage" class="message"></p>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="panel">
+      <h3>📋 My Activity</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Activity</th><th>Details</th><th>Status</th></tr>
+          </thead>
+          <tbody id="activityTable">
+            <tr><td colspan="3">No activity yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom-nav">
+    <button onclick="scrollToTop()"><span>🏠</span>Home</button>
+    <button onclick="goTo('vipSection')"><span>⭐</span>VIP</button>
+    <button onclick="goTo('claimSection')"><span>🎁</span>Claim</button>
+    <button onclick="goTo('withdrawSection')"><span>💰</span>Wallet</button>
+  </div>
+</div>
+
+<div class="santa-sticker">🎅</div>
+
+<script>
+/*
+  VENDLYEARN FRONT-END DEMO
+
+  This file demonstrates the website interface.
+  Real payment verification, moderator approval, secure login,
+  and protected balances must be implemented on a server.
+*/
+
+const VIP_PACKAGES = [
+  {price:1000, reward:150},
+  {price:3000, reward:400},
+  {price:6000, reward:700},
+  {price:10000, reward:2500},
+  {price:15000, reward:4000},
+  {price:18000, reward:5400},
+  {price:25000, reward:8900}
+];
+
+const WHATSAPP_CHANNEL_URL = ""; // Add your actual channel link later.
+const STORAGE_KEY = "vendlyearn_demo_users";
+const SESSION_KEY = "vendlyearn_demo_session";
+
+let currentUser = null;
+let selectedVIP = null;
+let claimInterval = null;
+
+function getUsers(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []}
+  catch(e){return []}
+}
+function saveUsers(users){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(users));
+}
+function saveCurrentUser(){
+  if(!currentUser)return;
+  const users=getUsers();
+  const index=users.findIndex(u=>u.id===currentUser.id);
+  if(index>=0){
+    users[index]=currentUser;
+    saveUsers(users);
+  }
+}
+function money(amount){
+  return "₦"+Number(amount||0).toLocaleString("en-NG");
+}
+function showAuth(type){
+  document.getElementById("authOverlay").classList.add("show");
+  document.getElementById("loginSection").classList.toggle("hidden",type!=="login");
+  document.getElementById("registerSection").classList.toggle("hidden",type!=="register");
+  document.getElementById("authMessage").textContent="";
+}
+function closeAuth(){
+  document.getElementById("authOverlay").classList.remove("show");
+}
+function showMessage(id,text,type){
+  const el=document.getElementById(id);
+  el.textContent=text;
+  el.className="message "+(type||"");
+}
+function makeId(){
+  return "VY"+Date.now().toString(36).toUpperCase();
+}
+
+/* REGISTER */
+document.getElementById("registerForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const name=document.getElementById("fullName").value.trim();
+  const email=document.getElementById("registerEmail").value.trim().toLowerCase();
+  const username=document.getElementById("username").value.trim().toLowerCase();
+  const password=document.getElementById("registerPassword").value;
+  const confirm=document.getElementById("confirmPassword").value;
+
+  if(password!==confirm){
+    showMessage("authMessage","Passwords do not match.","bad");
+    return;
+  }
+
+  const users=getUsers();
+  if(users.some(u=>u.email===email || u.username===username)){
+    showMessage("authMessage","Email or username already exists.","bad");
+    return;
+  }
+
+  const user={
+    id:makeId(),
+    name,email,username,password,
+    balance:0,
+    earnings:0,
+    vip:null,
+    vipPending:[],
+    activities:[],
+    lastClaim:0,
+    whatsappRequested:false,
+    referral:"VY"+Math.random().toString(36).substring(2,8).toUpperCase()
+  };
+
+  users.push(user);
+  saveUsers(users);
+  currentUser=user;
+  localStorage.setItem(SESSION_KEY,user.id);
+  closeAuth();
+  openMemberDashboard();
+});
+
+/* LOGIN */
+document.getElementById("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const identity=document.getElementById("loginIdentity").value.trim().toLowerCase();
+  const password=document.getElementById("loginPassword").value;
+  const user=getUsers().find(u=>(u.email===identity || u.username===identity) && u.password===password);
+
+  if(!user){
+    showMessage("authMessage","Incorrect login details.","bad");
+    return;
+  }
+
+  currentUser=user;
+  localStorage.setItem(SESSION_KEY,user.id);
+  closeAuth();
+  openMemberDashboard();
+});
+
+/* DASHBOARD */
+function openMemberDashboard(){
+  if(!currentUser)return;
+
+  document.getElementById("publicSite").classList.add("hidden");
+  document.getElementById("memberDashboard").classList.remove("hidden");
+
+  document.getElementById("memberName").textContent=currentUser.name;
+  document.getElementById("memberBalance").textContent=money(currentUser.balance);
+  document.getElementById("memberEarnings").textContent=money(currentUser.earnings);
+  document.getElementById("memberVip").textContent=currentUser.vip ? "VIP "+money(currentUser.vip.price) : "None";
+  document.getElementById("referralCode").value=currentUser.referral;
+
+  renderVIP();
+  renderActivities();
+  updateClaimScreen();
+  updateWhatsAppStatus();
+
+  if(claimInterval)clearInterval(claimInterval);
+  claimInterval=setInterval(updateClaimScreen,1000);
+  window.scrollTo(0,0);
+}
+
+function logoutMember(){
+  saveCurrentUser();
+  currentUser=null;
+  localStorage.removeItem(SESSION_KEY);
+  if(claimInterval)clearInterval(claimInterval);
+  document.getElementById("memberDashboard").classList.add("hidden");
+  document.getElementById("publicSite").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+
+/* VIP PACKAGES */
+function renderVIP(){
+  const grid=document.getElementById("vipGrid");
+  grid.innerHTML="";
+
+  VIP_PACKAGES.forEach((item,index)=>{
+    const card=document.createElement("div");
+    card.className="vip-card";
+    card.innerHTML=`
+      <h3>VIP ${index+1}</h3>
+      <div class="vip-price">${money(item.price)}</div>
+      <div class="vip-reward">Daily claim: <strong>${money(item.reward)}</strong></div>
+      <button class="btn btn-red" type="button" onclick="selectVIP(${index})">Choose Package</button>
+    `;
+    grid.appendChild(card);
+  });
+
+  if(currentUser.vip){
+    document.getElementById("claimVipText").textContent=
+      "Active VIP: "+money(currentUser.vip.price);
+  }
+}
+
+function selectVIP(index){
+  selectedVIP=VIP_PACKAGES[index];
+
+  document.getElementById("paymentPanel").classList.remove("hidden");
+  document.getElementById("paymentPackage").value=
+    money(selectedVIP.price)+" VIP";
+  document.getElementById("selectedPackageText").textContent=
+    "Selected package: "+money(selectedVIP.price)+
+    " — Daily claim: "+money(selectedVIP.reward);
+
+  document.getElementById("paymentMessage").textContent="";
+  document.getElementById("paymentPanel").scrollIntoView({behavior:"smooth"});
+}
+function closePayment(){
+  document.getElementById("paymentPanel").classList.add("hidden");
+  selectedVIP=null;
+}
+
+/* PAYMENT REQUEST DEMO */
+document.getElementById("paymentForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!selectedVIP)return;
+
+  const reference=document.getElementById("paymentReference").value.trim();
+  const method=document.getElementById("paymentMethod").value;
+
+  if(!reference || !method)return;
+
+  currentUser.vipPending=currentUser.vipPending||[];
+  currentUser.vipPending.push({
+    price:selectedVIP.price,
+    reward:selectedVIP.reward,
+    reference,
+    method,
+    status:"Pending",
+    date:new Date().toISOString()
+  });
+
+  currentUser.activities=currentUser.activities||[];
+  currentUser.activities.unshift({
+    name:"VIP payment",
+    details:money(selectedVIP.price),
+    status:"Pending"
+  });
+
+  saveCurrentUser();
+  renderActivities();
+
+  showMessage("paymentMessage",
+    "Your VIP payment details have been saved in this browser demo. Moderator approval requires a connected backend.",
+    "good"
+  );
+
+  document.getElementById("paymentForm").reset();
+  selectedVIP=null;
+});
+
+/* DAILY CLAIM */
+function updateClaimScreen(){
+  if(!currentUser)return;
+
+  const button=document.getElementById("claimButton");
+  const reward=document.getElementById("dailyReward");
+  const timer=document.getElementById("claimTimer");
+
+  if(!currentUser.vip){
+    reward.textContent=money(0);
+    document.getElementById("claimVipText").textContent="No active VIP package";
+    timer.textContent="Choose a VIP package first.";
+    button.disabled=true;
+    return;
+  }
+
+  reward.textContent=money(currentUser.vip.reward);
+  document.getElementById("claimVipText").textContent=
+    "Active VIP: "+money(currentUser.vip.price);
+
+  const wait=24*60*60*1000;
+  const remaining=(Number(currentUser.lastClaim||0)+wait)-Date.now();
+
+  if(remaining<=0){
+    timer.textContent="Your daily claim is available!";
+    button.disabled=false;
+  }else{
+    button.disabled=true;
+    const hours=Math.floor(remaining/3600000);
+    const minutes=Math.floor((remaining%3600000)/60000);
+    const seconds=Math.floor((remaining%60000)/1000);
+    timer.textContent="Next claim in: "+
+      String(hours).padStart(2,"0")+":"+
+      String(minutes).padStart(2,"0")+":"+
+      String(seconds).padStart(2,"0");
+  }
+}
+
+function claimReward(){
+  if(!currentUser || !currentUser.vip)return;
+
+  const wait=24*60*60*1000;
+  if(Date.now()-Number(currentUser.lastClaim||0)<wait){
+    showMessage("claimMessage","Your next claim is not available yet.","bad");
+    updateClaimScreen();
+    return;
+  }
+
+  const amount=Number(currentUser.vip.reward);
+  currentUser.balance=Number(currentUser.balance||0)+amount;
+  currentUser.earnings=Number(currentUser.earnings||0)+amount;
+  currentUser.lastClaim=Date.now();
+
+  currentUser.activities=currentUser.activities||[];
+  currentUser.activities.unshift({
+    name:"Daily VIP claim",
+    details:money(amount),
+    status:"Completed"
+  });
+
+  saveCurrentUser();
+  document.getElementById("memberBalance").textContent=money(currentUser.balance);
+  document.getElementById("memberEarnings").textContent=money(currentUser.earnings);
+  renderActivities();
+  showMessage("claimMessage","Claim recorded in this browser demonstration.","good");
+  updateClaimScreen();
+}
+
+/* WHATSAPP TASK */
+function joinWhatsApp(){
+  if(WHATSAPP_CHANNEL_URL){
+    window.open(WHATSAPP_CHANNEL_URL,"_blank");
+  }else{
+    alert("Your WhatsApp channel link has not been added yet.");
+  }
+
+  if(!currentUser.whatsappRequested){
+    currentUser.whatsappRequested=true;
+    currentUser.activities=currentUser.activities||[];
+    currentUser.activities.unshift({
+      name:"WhatsApp reward request",
+      details:money(300),
+      status:"Verification required"
+    });
+    saveCurrentUser();
+    renderActivities();
+  }
+
+  updateWhatsAppStatus();
+}
+function updateWhatsAppStatus(){
+  const status=document.getElementById("whatsappStatus");
+  if(currentUser.whatsappRequested){
+    status.textContent="Your ₦300 reward request is awaiting verification.";
+  }else{
+    status.textContent="Reward request: "+money(300);
+  }
+}
+
+/* WITHDRAWAL DEMO */
+document.getElementById("withdrawForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const amount=Number(document.getElementById("withdrawAmount").value);
+  const bank=document.getElementById("withdrawBank").value;
+  const name=document.getElementById("withdrawName").value.trim();
+  const account=document.getElementById("withdrawAccount").value.trim();
+
+  if(amount<5000){
+    showMessage("withdrawMessage","Minimum withdrawal is ₦5,000.","bad");
+    return;
+  }
+  if(!/^[0-9]{10}$/.test(account)){
+    showMessage("withdrawMessage","Enter a valid 10-digit account number.","bad");
+    return;
+  }
+  if(amount>Number(currentUser.balance||0)){
+    showMessage("withdrawMessage","Your balance is not enough for this request.","bad");
+    return;
+  }
+
+  currentUser.balance-=amount;
+  currentUser.activities=currentUser.activities||[];
+  currentUser.activities.unshift({
+    name:"Withdrawal request",
+    details:money(amount)+" - "+bank,
+    status:"Pending"
+  });
+
+  saveCurrentUser();
+  document.getElementById("memberBalance").textContent=money(currentUser.balance);
+  renderActivities();
+  showMessage("withdrawMessage",
+    "Withdrawal request recorded in this browser demonstration.",
+    "good"
+  );
+  document.getElementById("withdrawForm").reset();
+});
+
+/* ACTIVITY */
+function renderActivities(){
+  const table=document.getElementById("activityTable");
+  const activities=currentUser.activities||[];
+
+  if(!activities.length){
+    table.innerHTML='<tr><td colspan="3">No activity yet.</td></tr>';
+    return;
+  }
+
+  table.innerHTML="";
+  activities.forEach(activity=>{
+    const row=document.createElement("tr");
+    const a=document.createElement("td");
+    const b=document.createElement("td");
+    const c=document.createElement("td");
+    a.textContent=activity.name;
+    b.textContent=activity.details;
+    c.textContent=activity.status;
+    row.append(a,b,c);
+    table.appendChild(row);
+  });
+}
+
+/* REFERRAL */
+function copyReferral(){
+  const code=currentUser.referral;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code)
+      .then(()=>alert("Referral code copied: "+code))
+      .catch(()=>alert("Your referral code is: "+code));
+  }else{
+    alert("Your referral code is: "+code);
+  }
+}
+
+/* NAVIGATION */
+function goTo(id){
+  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+function scrollToTop(){
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* RESTORE SESSION */
+(function restoreSession(){
+  const session=localStorage.getItem(SESSION_KEY);
+  if(!session)return;
+
+  const user=getUsers().find(u=>u.id===session);
+  if(user){
+    currentUser=user;
+    openMemberDashboard();
+  }else{
+    localStorage.removeItem(SESSION_KEY);
+  }
+})();
+</script>
+
+</body>
+</html>
