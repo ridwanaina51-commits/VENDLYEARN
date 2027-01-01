@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VENDLYEARN Moderator</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#fff8f2;
+  color:#292020;
+}
+header{
+  background:#410610;
+  color:white;
+  padding:20px;
+  text-align:center;
+}
+header h2{color:#e3b45c}
+.container{
+  max-width:950px;
+  margin:25px auto;
+  padding:15px;
+}
+.panel{
+  background:white;
+  padding:22px;
+  border-radius:12px;
+  margin-bottom:20px;
+  box-shadow:0 3px 15px #00000010;
+}
+h3{color:#410610;margin-bottom:15px}
+input{
+  width:100%;
+  padding:13px;
+  border:1px solid #ddd;
+  border-radius:7px;
+  margin:10px 0;
+}
+button{
+  border:0;
+  border-radius:7px;
+  padding:11px 16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.login-btn,.refresh{
+  background:#850d1c;
+  color:white;
+}
+.approve{
+  background:#16834a;
+  color:white;
+}
+.reject{
+  background:#b00020;
+  color:white;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.message{font-size:14px;margin-top:12px;line-height:1.5}
+.good{color:#16834a}
+.bad{color:#b00020}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:600px;
+}
+th,td{
+  padding:12px 9px;
+  text-align:left;
+  border-bottom:1px solid #eee;
+  font-size:13px;
+}
+th{background:#fff0e9;color:#410610}
+.actions{display:flex;gap:7px}
+.status{
+  font-weight:bold;
+  text-transform:capitalize;
+}
+.pending{color:#a16b00}
+.approved{color:#16834a}
+.rejected{color:#b00020}
+.hidden{display:none}
+.small{font-size:12px;color:#777;margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>VENDLYEARN</h2>
+  <p>Moderator Control Panel</p>
+</header>
+
+<div class="container">
+
+  <div class="panel" id="loginPanel">
+    <h3>Moderator Login</h3>
+    <p>Enter your moderator secret to access payment requests.</p>
+
+    <input
+      type="password"
+      id="moderatorSecret"
+      placeholder="Enter moderator secret"
+      autocomplete="off"
+    >
+
+    <button class="login-btn" id="loginButton" onclick="loginModerator()">
+      Access Moderator Panel
+    </button>
+
+    <p id="loginMessage" class="message"></p>
+
+    <p class="small">
+      Your moderator secret is not saved in the browser.
+    </p>
+  </div>
+
+  <div class="panel hidden" id="dashboardPanel">
+
+    <h3>VIP Payment Requests</h3>
+
+    <p>Review each payment before approving or rejecting it.</p>
+
+    <button class="refresh" onclick="loadPayments()">
+      Refresh Requests
+    </button>
+
+    <button style="background:#410610;color:white;margin-left:5px"
+      onclick="logoutModerator()">
+      Logout
+    </button>
+
+    <p id="dashboardMessage" class="message"></p>
+
+    <div class="table-wrap" style="margin-top:20px">
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Email</th>
+            <th>Amount</th>
+            <th>Reference</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="paymentsTable">
+          <tr>
+            <td colspan="6">Loading requests...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const API_BASE = "https://vendlyearn.onrender.com";
+
+let moderatorSecret = "";
+
+function message(id,text,type){
+  const el=document.getElementById(id);
+  el.textContent=text;
+  el.className="message "+(type||"");
+}
+
+async function moderatorRequest(path,options={}){
+  const response=await fetch(API_BASE+path,{
+    ...options,
+    headers:{
+      "Content-Type":"application/json",
+      "x-moderator-secret":moderatorSecret,
+      ...(options.headers||{})
+    }
+  });
+
+  let data={};
+
+  try{
+    data=await response.json();
+  }catch(e){}
+
+  if(!response.ok){
+    throw new Error(
+      data.message ||
+      data.error ||
+      "Request failed. Check your secret and try again."
+    );
+  }
+
+  return data;
+}
+
+/* MODERATOR LOGIN */
+async function loginModerator(){
+  const secret=document.getElementById("moderatorSecret").value.trim();
+
+  if(!secret){
+    message("loginMessage","Enter your moderator secret.","bad");
+    return;
+  }
+
+  const button=document.getElementById("loginButton");
+  button.disabled=true;
+  button.textContent="Checking...";
+
+  moderatorSecret=secret;
+
+  try{
+    await loadPayments(true);
+
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("dashboardPanel").classList.remove("hidden");
+
+    document.getElementById("moderatorSecret").value="";
+
+  }catch(error){
+    moderatorSecret="";
+    message("loginMessage",error.message,"bad");
+  }finally{
+    button.disabled=false;
+    button.textContent="Access Moderator Panel";
+  }
+}
+
+/* LOAD PAYMENT REQUESTS */
+async function loadPayments(firstLoad=false){
+  const table=document.getElementById("paymentsTable");
+
+  if(!firstLoad){
+    message("dashboardMessage","Loading payment requests...","");
+  }
+
+  table.innerHTML='<tr><td colspan="6">Loading...</td></tr>';
+
+  try{
+    const data=await moderatorRequest("/api/moderator/payments");
+
+    const requests=Array.isArray(data)
+      ? data
+      : (data.payments || data.requests || data.rows || []);
+
+    displayPayments(requests);
+
+    if(!firstLoad){
+      message("dashboardMessage","Payment requests refreshed.","good");
+    }
+
+  }catch(error){
+    table.innerHTML='<tr><td colspan="6">Could not load payment requests.</td></tr>';
+    throw error;
+  }
+}
+
+/* DISPLAY REQUESTS */
+function displayPayments(requests){
+  const table=document.getElementById("paymentsTable");
+  table.innerHTML="";
+
+  if(!requests.length){
+    table.innerHTML='<tr><td colspan="6">No payment requests found.</td></tr>';
+    return;
+  }
+
+  requests.forEach(payment=>{
+    const row=document.createElement("tr");
+
+    const member=document.createElement("td");
+    member.textContent=payment.name || payment.user_name || "Member";
+
+    const email=document.createElement("td");
+    email.textContent=payment.email || "-";
+
+    const amount=document.createElement("td");
+    amount.textContent="₦"+Number(payment.amount || 0).toLocaleString("en-NG");
+
+    const reference=document.createElement("td");
+    reference.textContent=payment.reference || "-";
+
+    const status=document.createElement("td");
+    status.textContent=payment.status || "Pending";
+    status.className="status "+String(payment.status || "pending").toLowerCase();
+
+    const action=document.createElement("td");
+    action.className="actions";
+
+    const approve=document.createElement("button");
+    approve.className="approve";
+    approve.textContent="Approve";
+
+    const reject=document.createElement("button");
+    reject.className="reject";
+    reject.textContent="Reject";
+
+    const pending=String(payment.status || "pending").toLowerCase()==="pending";
+
+    approve.disabled=!pending;
+    reject.disabled=!pending;
+
+    approve.addEventListener("click",()=>{
+      reviewPayment(payment.id,"approved");
+    });
+
+    reject.addEventListener("click",()=>{
+      reviewPayment(payment.id,"rejected");
+    });
+
+    action.append(approve,reject);
+    row.append(member,email,amount,reference,status,action);
+    table.appendChild(row);
+  });
+}
+
+/* APPROVE OR REJECT */
+async function reviewPayment(id,status){
+  const action=status==="approved"?"APPROVE":"REJECT";
+
+  const confirmed=confirm(
+    "Are you sure you want to "+action+" this payment?\n\n"+
+    "Check the payment in your bank account before approving."
+  );
+
+  if(!confirmed)return;
+
+  try{
+    message("dashboardMessage","Submitting decision...","");
+
+    await moderatorRequest(
+      "/api/moderator/payments/"+encodeURIComponent(id),
+      {
+        method:"PATCH",
+        body:JSON.stringify({status:status})
+      }
+    );
+
+    message(
+      "dashboardMessage",
+      "Payment successfully "+status+".",
+      "good"
+    );
+
+    await loadPayments();
+
+  }catch(error){
+    message("dashboardMessage",error.message,"bad");
+  }
+}
+
+/* LOGOUT */
+function logoutModerator(){
+  moderatorSecret="";
+  document.getElementById("dashboardPanel").classList.add("hidden");
+  document.getElementById("loginPanel").classList.remove("hidden");
+  document.getElementById("moderatorSecret").value="";
+  message("loginMessage","You have logged out.","good");
+}
+</script>
+
+</body>
+</html>
