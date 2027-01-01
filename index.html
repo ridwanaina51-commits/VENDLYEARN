@@ -302,19 +302,62 @@ th{color:var(--dark)}
   </div>  
 </section>  
 
-<!-- CLAIM -->  
-<section class="page" id="page-claim" style="padding:0">  
-  <div class="panel">  
-    <h2 style="color:var(--dark);margin-bottom:18px">Daily Claim</h2>  
-    <div class="claim-box">  
-      <p>Available Reward Opportunities</p>  
-      <h2>Coming Soon</h2>  
-      <p id="claimVipText">Reward claims are not yet enabled.</p>  
-      <div class="notice">Rewards will only be credited after eligible tasks are verified and the platform has sponsor funds available. Purchasing membership does not create a guaranteed daily payout.</div>  
-      <button class="btn btn-red" disabled>Claim Not Available</button>  
-    </div>  
-  </div>  
-</section>  
+
+<!-- CLAIM -->
+<section class="page" id="page-claim" style="padding:0">
+  <div class="panel">
+    <h2 style="color:var(--dark);margin-bottom:18px">Daily Claim</h2>
+
+    <div class="claim-box">
+      <p id="claimVipName">Your VIP Membership</p>
+      <h2 id="claimRewardAmount">₦0</h2>
+      <p id="claimVipText">Checking your claim status...</p>
+
+      <div class="notice" id="claimNotice">
+        Your claim availability is checked securely by the server.
+      </div>
+
+      <h3 style="color:var(--dark);margin:18px 0 8px">
+        Next Claim
+      </h3>
+      <h2 id="claimCountdown" style="font-size:24px">--:--:--</h2>
+
+      <button
+        class="btn btn-red full"
+        id="claimButton"
+        type="button"
+        onclick="submitDailyClaim()"
+        disabled
+      >
+        Checking...
+      </button>
+
+      <p id="claimMessage" class="message"></p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>My Claim History</h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>VIP</th>
+            <th>Reward</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="claimHistory">
+          <tr>
+            <td colspan="3">No claims yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
 
 <!-- INVITE -->  
 <section class="page" id="page-invite" style="padding:0">  
@@ -510,65 +553,30 @@ async function apiRequest(path,options={}){
 }  
   
 /* NAVIGATION */  
-function showPage(page){  
-  document.querySelectorAll(".page").forEach(section=>{  
-    section.classList.remove("active");  
-  });  
-  
-  const selected=document.getElementById("page-"+page);  
-  if(selected)selected.classList.add("active");  
-  
-  document.querySelectorAll(".bottom-nav button").forEach(button=>{  
-    button.classList.toggle("active",button.dataset.page===page);  
-  });  
-  if (page === "wallet") {
-  loadWithdrawalHistory();
+function showPage(page){
+  document.querySelectorAll(".page").forEach(section=>{
+    section.classList.remove("active");
+  });
+
+  const selected=document.getElementById("page-"+page);
+  if(selected)selected.classList.add("active");
+
+  document.querySelectorAll(".bottom-nav button").forEach(button=>{
+    button.classList.toggle("active",button.dataset.page===page);
+  });
+
+  if(page==="wallet"){
+    loadWithdrawalHistory();
+    refreshMemberData();
+  }
+
+  if(page==="claim"){
+    loadClaimStatus();
+    loadClaimHistory();
+  }
+
+  window.scrollTo({top:0,behavior:"smooth"});
 }
-  window.scrollTo({top:0,behavior:"smooth"});  
-}  
-  
-/* AUTH WINDOW */  
-function showAuth(type){  
-  document.getElementById("authOverlay").classList.add("show");  
-  document.getElementById("loginSection").classList.toggle("hidden",type!=="login");  
-  document.getElementById("registerSection").classList.toggle("hidden",type!=="register");  
-  showMessage("authMessage","","");  
-}  
-  
-function closeAuth(){  
-  document.getElementById("authOverlay").classList.remove("show");  
-}  
-  
-/* REGISTER THROUGH RENDER */  
-document.getElementById("registerForm").addEventListener("submit",async function(e){  
-  e.preventDefault();  
-  
-  const button=document.getElementById("registerButton");  
-  const name=document.getElementById("fullName").value.trim();  
-  const email=document.getElementById("registerEmail").value.trim().toLowerCase();  
-  const password=document.getElementById("registerPassword").value;  
-  const confirm=document.getElementById("confirmPassword").value;  
-  
-  if(password!==confirm){  
-    showMessage("authMessage","Passwords do not match.","bad");  
-    return;  
-  }  
-  
-  button.disabled=true;  
-  button.textContent="Creating account...";  
-  
-  try{  
-    const data=await apiRequest("/api/register",{  
-      method:"POST",  
-      body:JSON.stringify({name,email,password})  
-    });  
-  
-    if(!data.token){  
-      throw new Error("The server did not return a login token.");  
-    }  
-  
-    localStorage.setItem(TOKEN_KEY,data.token);  
-    currentUser=data.user;  
   
     closeAuth();  
     await openMemberDashboard();  
@@ -642,7 +650,38 @@ async function openMemberDashboard(){
   
   showPage("home");  
 }  
-  
+  async function openMemberDashboard(){
+  if(!currentUser)return;
+
+  document.getElementById("publicSite").classList.add("hidden");
+  document.getElementById("memberDashboard").classList.remove("hidden");
+
+  document.getElementById("memberName").textContent=currentUser.name || "Member";
+
+  updateMembershipDisplay();
+  renderVIP();
+
+  await refreshMemberData();
+  await loadPaymentRequests();
+
+  showPage("home");
+}
+
+async function refreshMemberData(){
+  try{
+    const data = await apiRequest("/api/me");
+    currentUser = data.user || data;
+
+    document.getElementById("memberName").textContent=currentUser.name || "Member";
+    document.getElementById("memberBalance").textContent=money(currentUser.balance);
+    document.getElementById("walletBalance").textContent=money(currentUser.balance);
+    document.getElementById("memberEarnings").textContent=money(currentUser.totalEarnings);
+
+    updateMembershipDisplay();
+  }catch(error){
+    console.error("Could not refresh member data:",error);
+  }
+}
 function updateMembershipDisplay(){  
   const status=String(currentUser.membershipStatus || "inactive").toLowerCase();  
   const vip=document.getElementById("memberVip");  
@@ -684,7 +723,7 @@ function renderVIP(){
   
     const description=document.createElement("div");  
     description.className="vip-reward";  
-    description.textContent="Membership package";  
+    const rewards = [150, 400, 700, 2500, 4000, 5400, 8900];  description.textContent = "Daily reward: " + money(rewards[index]);  
   
     const button=document.createElement("button");  
     button.className="btn btn-red";  
@@ -900,6 +939,178 @@ async function loadWithdrawalHistory() {
 
   } catch (error) {
     table.innerHTML = '<tr><td colspan="4">Could not load withdrawal history.</td></tr>';
+  }
+}
+
+/* VENDLYEARN DAILY CLAIM SYSTEM */
+
+let claimCountdownTimer = null;
+let claimNextTime = null;
+
+const CLAIM_REWARDS = {
+  1000: 150,
+  3000: 400,
+  6000: 700,
+  10000: 2500,
+  15000: 4000,
+  18000: 5400,
+  25000: 8900
+};
+
+async function loadClaimStatus(){
+  const button = document.getElementById("claimButton");
+
+  button.disabled = true;
+  button.textContent = "Checking...";
+
+  try{
+    const data = await apiRequest("/api/claims/status");
+
+    const vipPrice = Number(data.vipPrice || 0);
+    const reward = Number(data.reward || 0);
+
+    const vipNumber = Object.keys(CLAIM_REWARDS)
+      .indexOf(String(vipPrice)) + 1;
+
+    document.getElementById("claimVipName").textContent =
+      vipNumber > 0 ? "VIP " + vipNumber + " Daily Reward" : "No Active VIP";
+
+    document.getElementById("claimRewardAmount").textContent =
+      money(reward);
+
+    document.getElementById("claimVipText").textContent =
+      data.message || "Check your claim availability.";
+
+    document.getElementById("claimNotice").textContent =
+      "Available reward pool: " + money(data.rewardPoolAvailable);
+
+    claimNextTime = data.nextClaimAt
+      ? new Date(data.nextClaimAt).getTime()
+      : null;
+
+    if(data.canClaim){
+      button.disabled = false;
+      button.textContent = "Claim " + money(reward);
+      document.getElementById("claimCountdown").textContent =
+        "Available now";
+    }else{
+      button.disabled = true;
+      button.textContent = "Claim Unavailable";
+    }
+
+    updateClaimCountdown();
+
+    if(claimCountdownTimer){
+      clearInterval(claimCountdownTimer);
+    }
+
+    claimCountdownTimer = setInterval(updateClaimCountdown,1000);
+
+  }catch(error){
+    button.disabled = true;
+    button.textContent = "Claim Unavailable";
+
+    document.getElementById("claimVipText").textContent =
+      error.message;
+
+    document.getElementById("claimCountdown").textContent =
+      "--:--:--";
+  }
+}
+
+function updateClaimCountdown(){
+  const display = document.getElementById("claimCountdown");
+
+  if(!claimNextTime){
+    return;
+  }
+
+  const remaining = claimNextTime - Date.now();
+
+  if(remaining <= 0){
+    display.textContent = "Available now";
+    return;
+  }
+
+  const hours = Math.floor(remaining / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
+
+  display.textContent =
+    String(hours).padStart(2,"0") + ":" +
+    String(minutes).padStart(2,"0") + ":" +
+    String(seconds).padStart(2,"0");
+}
+
+async function submitDailyClaim(){
+  const button = document.getElementById("claimButton");
+
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  try{
+    const data = await apiRequest("/api/claims",{
+      method:"POST",
+      body:JSON.stringify({})
+    });
+
+    showMessage(
+      "claimMessage",
+      data.message + " You received " + money(data.claim.reward_amount) + ".",
+      "good"
+    );
+
+    await refreshMemberData();
+    await loadClaimStatus();
+    await loadClaimHistory();
+
+  }catch(error){
+    showMessage("claimMessage",error.message,"bad");
+    await loadClaimStatus();
+  }
+}
+
+async function loadClaimHistory(){
+  const table = document.getElementById("claimHistory");
+
+  table.innerHTML =
+    '<tr><td colspan="3">Loading claim history...</td></tr>';
+
+  try{
+    const data = await apiRequest("/api/claims");
+    const claims = data.claims || [];
+
+    table.innerHTML = "";
+
+    if(!claims.length){
+      table.innerHTML =
+        '<tr><td colspan="3">No claims yet.</td></tr>';
+      return;
+    }
+
+    claims.forEach(claim=>{
+      const row = document.createElement("tr");
+
+      const vip = Object.keys(CLAIM_REWARDS)
+        .indexOf(String(claim.vip_price)) + 1;
+
+      const vipCell = document.createElement("td");
+      vipCell.textContent = vip > 0 ? "VIP " + vip : "VIP";
+
+      const rewardCell = document.createElement("td");
+      rewardCell.textContent = money(claim.reward_amount);
+
+      const dateCell = document.createElement("td");
+      dateCell.textContent =
+        new Date(claim.created_at).toLocaleString("en-NG");
+
+      row.append(vipCell,rewardCell,dateCell);
+      table.appendChild(row);
+    });
+
+  }catch(error){
+    table.innerHTML =
+      '<tr><td colspan="3">Could not load claim history.</td></tr>';
   }
 }
 
