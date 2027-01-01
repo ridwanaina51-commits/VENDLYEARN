@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,360 +7,357 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:Arial,sans-serif;
-  background:#fff8f2;
-  color:#292020;
-}
-header{
-  background:#410610;
-  color:white;
-  padding:20px;
-  text-align:center;
-}
+body{font-family:Arial,sans-serif;background:#fff8f2;color:#292020}
+header{background:#410610;color:white;padding:20px;text-align:center}
 header h2{color:#e3b45c}
-.container{
-  max-width:950px;
-  margin:25px auto;
-  padding:15px;
-}
-.panel{
-  background:white;
-  padding:22px;
-  border-radius:12px;
-  margin-bottom:20px;
-  box-shadow:0 3px 15px #00000010;
-}
+.container{max-width:1100px;margin:25px auto;padding:15px}
+.panel{background:white;padding:22px;border-radius:12px;margin-bottom:20px;box-shadow:0 3px 15px #00000010}
 h3{color:#410610;margin-bottom:15px}
-input{
-  width:100%;
-  padding:13px;
-  border:1px solid #ddd;
-  border-radius:7px;
-  margin:10px 0;
-}
-button{
-  border:0;
-  border-radius:7px;
-  padding:11px 16px;
-  font-weight:bold;
-  cursor:pointer;
-}
-.login-btn,.refresh{
-  background:#850d1c;
-  color:white;
-}
-.approve{
-  background:#16834a;
-  color:white;
-}
-.reject{
-  background:#b00020;
-  color:white;
-}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:7px;margin:10px 0}
+button{border:0;border-radius:7px;padding:11px 16px;font-weight:bold;cursor:pointer}
+.login-btn,.refresh{background:#850d1c;color:white}
+.approve{background:#16834a;color:white}
+.reject{background:#b00020;color:white}
 button:disabled{opacity:.5;cursor:not-allowed}
 .message{font-size:14px;margin-top:12px;line-height:1.5}
 .good{color:#16834a}
 .bad{color:#b00020}
-.table-wrap{overflow-x:auto}
-table{
-  width:100%;
-  border-collapse:collapse;
-  min-width:600px;
-}
-th,td{
-  padding:12px 9px;
-  text-align:left;
-  border-bottom:1px solid #eee;
-  font-size:13px;
-}
+.table-wrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px 9px;text-align:left;border-bottom:1px solid #eee;font-size:13px}
 th{background:#fff0e9;color:#410610}
 .actions{display:flex;gap:7px}
-.status{
-  font-weight:bold;
-  text-transform:capitalize;
-}
+.status{font-weight:bold;text-transform:capitalize}
 .pending{color:#a16b00}
-.approved{color:#16834a}
+.paid,.approved{color:#16834a}
 .rejected{color:#b00020}
 .hidden{display:none}
 .small{font-size:12px;color:#777;margin-top:10px}
+.section-title{margin-top:25px;padding-top:20px;border-top:1px solid #eee}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h2>VENDLYEARN</h2>
-  <p>Moderator Control Panel</p>
+<h2>VENDLYEARN</h2>
+<p>Moderator Control Panel</p>
 </header>
 
 <div class="container">
 
-  <div class="panel" id="loginPanel">
-    <h3>Moderator Login</h3>
-    <p>Enter your moderator secret to access payment requests.</p>
+<div class="panel" id="loginPanel">
+<h3>Moderator Login</h3>
+<p>Enter your moderator secret to access requests.</p>
 
-    <input
-      type="password"
-      id="moderatorSecret"
-      placeholder="Enter moderator secret"
-      autocomplete="off"
-    >
+<input type="password" id="moderatorSecret"
+placeholder="Enter moderator secret" autocomplete="off">
 
-    <button class="login-btn" id="loginButton" onclick="loginModerator()">
-      Access Moderator Panel
-    </button>
+<button class="login-btn" id="loginButton" onclick="loginModerator()">
+Access Moderator Panel
+</button>
 
-    <p id="loginMessage" class="message"></p>
+<p id="loginMessage" class="message"></p>
+<p class="small">Your moderator secret is not saved in the browser.</p>
+</div>
 
-    <p class="small">
-      Your moderator secret is not saved in the browser.
-    </p>
-  </div>
+<div class="panel hidden" id="dashboardPanel">
 
-  <div class="panel hidden" id="dashboardPanel">
+<h3>VIP Payment Requests</h3>
+<p>Check payments before approving or rejecting them.</p>
 
-    <h3>VIP Payment Requests</h3>
+<button class="refresh" onclick="loadPayments()">Refresh Payments</button>
+<button style="background:#410610;color:white;margin-left:5px" onclick="logoutModerator()">Logout</button>
 
-    <p>Review each payment before approving or rejecting it.</p>
+<p id="dashboardMessage" class="message"></p>
 
-    <button class="refresh" onclick="loadPayments()">
-      Refresh Requests
-    </button>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Email</th>
+<th>Amount</th>
+<th>Reference</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="paymentsTable">
+<tr><td colspan="6">Loading...</td></tr>
+</tbody>
+</table>
+</div>
 
-    <button style="background:#410610;color:white;margin-left:5px"
-      onclick="logoutModerator()">
-      Logout
-    </button>
+<h3 class="section-title">Withdrawal Requests</h3>
+<p>Review the member's bank details. Only mark a request Paid after completing the bank transfer.</p>
 
-    <p id="dashboardMessage" class="message"></p>
+<button class="refresh" onclick="loadWithdrawals()">Refresh Withdrawals</button>
 
-    <div class="table-wrap" style="margin-top:20px">
-      <table>
-        <thead>
-          <tr>
-            <th>Member</th>
-            <th>Email</th>
-            <th>Amount</th>
-            <th>Reference</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Email</th>
+<th>Account Name</th>
+<th>Bank</th>
+<th>Account Number</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="withdrawalsTable">
+<tr><td colspan="8">Loading...</td></tr>
+</tbody>
+</table>
+</div>
 
-        <tbody id="paymentsTable">
-          <tr>
-            <td colspan="6">Loading requests...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+<p id="withdrawalMessage" class="message"></p>
 
-  </div>
-
+</div>
 </div>
 
 <script>
-const API_BASE = "https://vendlyearn.onrender.com";
-
-let moderatorSecret = "";
+const API_BASE="https://vendlyearn.onrender.com";
+let moderatorSecret="";
 
 function message(id,text,type){
-  const el=document.getElementById(id);
-  el.textContent=text;
-  el.className="message "+(type||"");
+const el=document.getElementById(id);
+el.textContent=text;
+el.className="message "+(type||"");
 }
 
 async function moderatorRequest(path,options={}){
-  const response=await fetch(API_BASE+path,{
-    ...options,
-    headers:{
-      "Content-Type":"application/json",
-      "x-moderator-secret":moderatorSecret,
-      ...(options.headers||{})
-    }
-  });
+const response=await fetch(API_BASE+path,{
+...options,
+headers:{
+"Content-Type":"application/json",
+"x-moderator-secret":moderatorSecret,
+...(options.headers||{})
+}
+});
 
-  let data={};
+let data={};
+try{data=await response.json()}catch(e){}
 
-  try{
-    data=await response.json();
-  }catch(e){}
-
-  if(!response.ok){
-    throw new Error(
-      data.message ||
-      data.error ||
-      "Request failed. Check your secret and try again."
-    );
-  }
-
-  return data;
+if(!response.ok){
+throw new Error(data.message||data.error||"Request failed.");
+}
+return data;
 }
 
-/* MODERATOR LOGIN */
+/* LOGIN */
 async function loginModerator(){
-  const secret=document.getElementById("moderatorSecret").value.trim();
+const secret=document.getElementById("moderatorSecret").value.trim();
 
-  if(!secret){
-    message("loginMessage","Enter your moderator secret.","bad");
-    return;
-  }
-
-  const button=document.getElementById("loginButton");
-  button.disabled=true;
-  button.textContent="Checking...";
-
-  moderatorSecret=secret;
-
-  try{
-    await loadPayments(true);
-
-    document.getElementById("loginPanel").classList.add("hidden");
-    document.getElementById("dashboardPanel").classList.remove("hidden");
-
-    document.getElementById("moderatorSecret").value="";
-
-  }catch(error){
-    moderatorSecret="";
-    message("loginMessage",error.message,"bad");
-  }finally{
-    button.disabled=false;
-    button.textContent="Access Moderator Panel";
-  }
+if(!secret){
+message("loginMessage","Enter your moderator secret.","bad");
+return;
 }
 
-/* LOAD PAYMENT REQUESTS */
-async function loadPayments(firstLoad=false){
-  const table=document.getElementById("paymentsTable");
+const button=document.getElementById("loginButton");
+button.disabled=true;
+button.textContent="Checking...";
+moderatorSecret=secret;
 
-  if(!firstLoad){
-    message("dashboardMessage","Loading payment requests...","");
-  }
+try{
+await moderatorRequest("/api/moderator/payments");
+await moderatorRequest("/api/moderator/withdrawals");
 
-  table.innerHTML='<tr><td colspan="6">Loading...</td></tr>';
+document.getElementById("loginPanel").classList.add("hidden");
+document.getElementById("dashboardPanel").classList.remove("hidden");
+document.getElementById("moderatorSecret").value="";
 
-  try{
-    const data=await moderatorRequest("/api/moderator/payments");
+await loadPayments();
+await loadWithdrawals();
 
-    const requests=Array.isArray(data)
-      ? data
-      : (data.payments || data.requests || data.rows || []);
-
-    displayPayments(requests);
-
-    if(!firstLoad){
-      message("dashboardMessage","Payment requests refreshed.","good");
-    }
-
-  }catch(error){
-    table.innerHTML='<tr><td colspan="6">Could not load payment requests.</td></tr>';
-    throw error;
-  }
+}catch(error){
+moderatorSecret="";
+message("loginMessage",error.message,"bad");
+}finally{
+button.disabled=false;
+button.textContent="Access Moderator Panel";
+}
 }
 
-/* DISPLAY REQUESTS */
+/* LOAD PAYMENTS */
+async function loadPayments(){
+const table=document.getElementById("paymentsTable");
+table.innerHTML='<tr><td colspan="6">Loading...</td></tr>';
+
+try{
+const data=await moderatorRequest("/api/moderator/payments");
+const requests=Array.isArray(data)?data:(data.payments||[]);
+displayPayments(requests);
+}catch(error){
+table.innerHTML='<tr><td colspan="6">Could not load payments.</td></tr>';
+message("dashboardMessage",error.message,"bad");
+}
+}
+
 function displayPayments(requests){
-  const table=document.getElementById("paymentsTable");
-  table.innerHTML="";
+const table=document.getElementById("paymentsTable");
+table.innerHTML="";
 
-  if(!requests.length){
-    table.innerHTML='<tr><td colspan="6">No payment requests found.</td></tr>';
-    return;
-  }
-
-  requests.forEach(payment=>{
-    const row=document.createElement("tr");
-
-    const member=document.createElement("td");
-    member.textContent=payment.name || payment.user_name || "Member";
-
-    const email=document.createElement("td");
-    email.textContent=payment.email || "-";
-
-    const amount=document.createElement("td");
-    amount.textContent="₦"+Number(payment.amount || 0).toLocaleString("en-NG");
-
-    const reference=document.createElement("td");
-    reference.textContent=payment.reference || "-";
-
-    const status=document.createElement("td");
-    status.textContent=payment.status || "Pending";
-    status.className="status "+String(payment.status || "pending").toLowerCase();
-
-    const action=document.createElement("td");
-    action.className="actions";
-
-    const approve=document.createElement("button");
-    approve.className="approve";
-    approve.textContent="Approve";
-
-    const reject=document.createElement("button");
-    reject.className="reject";
-    reject.textContent="Reject";
-
-    const pending=String(payment.status || "pending").toLowerCase()==="pending";
-
-    approve.disabled=!pending;
-    reject.disabled=!pending;
-
-    approve.addEventListener("click",()=>{
-      reviewPayment(payment.id,"approved");
-    });
-
-    reject.addEventListener("click",()=>{
-      reviewPayment(payment.id,"rejected");
-    });
-
-    action.append(approve,reject);
-    row.append(member,email,amount,reference,status,action);
-    table.appendChild(row);
-  });
+if(!requests.length){
+table.innerHTML='<tr><td colspan="6">No payment requests found.</td></tr>';
+return;
 }
 
-/* APPROVE OR REJECT */
+requests.forEach(payment=>{
+const row=document.createElement("tr");
+const pending=String(payment.status||"pending").toLowerCase()==="pending";
+
+const values=[
+payment.name||"Member",
+payment.email||"-",
+"₦"+Number(payment.amount||0).toLocaleString("en-NG"),
+payment.reference||"-",
+payment.status||"Pending"
+];
+
+values.forEach((value,index)=>{
+const cell=document.createElement("td");
+cell.textContent=value;
+if(index===4)cell.className="status "+String(value).toLowerCase();
+row.appendChild(cell);
+});
+
+const action=document.createElement("td");
+action.className="actions";
+
+const approve=document.createElement("button");
+approve.className="approve";
+approve.textContent="Approve";
+approve.disabled=!pending;
+approve.onclick=()=>reviewPayment(payment.id,"approved");
+
+const reject=document.createElement("button");
+reject.className="reject";
+reject.textContent="Reject";
+reject.disabled=!pending;
+reject.onclick=()=>reviewPayment(payment.id,"rejected");
+
+action.append(approve,reject);
+row.appendChild(action);
+table.appendChild(row);
+});
+}
+
+/* REVIEW PAYMENT */
 async function reviewPayment(id,status){
-  const action=status==="approved"?"APPROVE":"REJECT";
+if(!confirm("Are you sure you want to "+status+" this payment? Check your bank account first."))return;
 
-  const confirmed=confirm(
-    "Are you sure you want to "+action+" this payment?\n\n"+
-    "Check the payment in your bank account before approving."
-  );
+try{
+await moderatorRequest("/api/moderator/payments/"+encodeURIComponent(id),{
+method:"PATCH",
+body:JSON.stringify({status})
+});
+message("dashboardMessage","Payment "+status+".","good");
+await loadPayments();
+}catch(error){
+message("dashboardMessage",error.message,"bad");
+}
+}
 
-  if(!confirmed)return;
+/* LOAD WITHDRAWALS */
+async function loadWithdrawals(){
+const table=document.getElementById("withdrawalsTable");
+table.innerHTML='<tr><td colspan="8">Loading...</td></tr>';
 
-  try{
-    message("dashboardMessage","Submitting decision...","");
+try{
+const data=await moderatorRequest("/api/moderator/withdrawals");
+const requests=Array.isArray(data)?data:(data.withdrawals||[]);
+displayWithdrawals(requests);
+}catch(error){
+table.innerHTML='<tr><td colspan="8">Could not load withdrawals.</td></tr>';
+message("withdrawalMessage",error.message,"bad");
+}
+}
 
-    await moderatorRequest(
-      "/api/moderator/payments/"+encodeURIComponent(id),
-      {
-        method:"PATCH",
-        body:JSON.stringify({status:status})
-      }
-    );
+function displayWithdrawals(requests){
+const table=document.getElementById("withdrawalsTable");
+table.innerHTML="";
 
-    message(
-      "dashboardMessage",
-      "Payment successfully "+status+".",
-      "good"
-    );
+if(!requests.length){
+table.innerHTML='<tr><td colspan="8">No withdrawal requests found.</td></tr>';
+return;
+}
 
-    await loadPayments();
+requests.forEach(item=>{
+const row=document.createElement("tr");
+const values=[
+item.name||"Member",
+item.email||"-",
+item.account_name||"-",
+item.bank_name||"-",
+item.account_number||"-",
+"₦"+Number(item.amount||0).toLocaleString("en-NG"),
+item.status||"Pending"
+];
 
-  }catch(error){
-    message("dashboardMessage",error.message,"bad");
-  }
+values.forEach((value,index)=>{
+const cell=document.createElement("td");
+cell.textContent=value;
+if(index===6)cell.className="status "+String(value).toLowerCase();
+row.appendChild(cell);
+});
+
+const action=document.createElement("td");
+action.className="actions";
+
+const paid=document.createElement("button");
+paid.className="approve";
+paid.textContent="Mark Paid";
+
+const reject=document.createElement("button");
+reject.className="reject";
+reject.textContent="Reject";
+
+const pending=String(item.status||"pending").toLowerCase()==="pending";
+paid.disabled=!pending;
+reject.disabled=!pending;
+
+paid.onclick=()=>reviewWithdrawal(item.id,"paid");
+reject.onclick=()=>reviewWithdrawal(item.id,"rejected");
+
+action.append(paid,reject);
+row.appendChild(action);
+table.appendChild(row);
+});
+}
+
+/* REVIEW WITHDRAWAL */
+async function reviewWithdrawal(id,status){
+const promptText=status==="paid"
+?"Only continue if you have actually transferred the money to the member. Mark this withdrawal as PAID?"
+:"Are you sure you want to reject this withdrawal request?";
+
+if(!confirm(promptText))return;
+
+try{
+await moderatorRequest("/api/moderator/withdrawals/"+encodeURIComponent(id),{
+method:"PATCH",
+body:JSON.stringify({status})
+});
+
+message("withdrawalMessage","Withdrawal marked "+status+".","good");
+await loadWithdrawals();
+
+}catch(error){
+message("withdrawalMessage",error.message,"bad");
+}
 }
 
 /* LOGOUT */
 function logoutModerator(){
-  moderatorSecret="";
-  document.getElementById("dashboardPanel").classList.add("hidden");
-  document.getElementById("loginPanel").classList.remove("hidden");
-  document.getElementById("moderatorSecret").value="";
-  message("loginMessage","You have logged out.","good");
+moderatorSecret="";
+document.getElementById("dashboardPanel").classList.add("hidden");
+document.getElementById("loginPanel").classList.remove("hidden");
+document.getElementById("moderatorSecret").value="";
+message("loginMessage","You have logged out.","good");
 }
 </script>
 
