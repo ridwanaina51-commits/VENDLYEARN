@@ -1,5 +1,6 @@
 
 const express = require("express");
+const path = require("path");
 const cors = require("cors");
 const helmet = require("helmet");
 const bcrypt = require("bcryptjs");
@@ -107,7 +108,11 @@ function publicUser(user) {
 }
 
 app.get("/", (req, res) => {
-  res.send("VENDLYEARN backend is running.");
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
+app.get("/moderator.html", (req, res) => {
+  res.sendFile(path.join(__dirname, "moderator.html"));
 });
 
 app.get("/api/health", async (req, res) => {
