@@ -56,7 +56,20 @@ async function setupDatabase() {
       reviewed_at TIMESTAMP
     )
   `);
-
+  // NEW WITHDRAWAL TABLE
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS withdrawal_requests (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      account_name VARCHAR(100) NOT NULL,
+      bank_name VARCHAR(100) NOT NULL,
+      account_number VARCHAR(10) NOT NULL,
+      amount INTEGER NOT NULL CHECK (amount >= 5000),
+      status VARCHAR(20) DEFAULT 'pending',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      reviewed_at TIMESTAMP
+    )
+  `);
   console.log("Database tables ready.");
 }
 
