@@ -288,6 +288,68 @@ app.get("/api/payments", auth, async (req, res) => {
   }
 });
 
+/* MEMBER WITHDRAWAL ROUTES */
+
+app.post("/api/withdrawals", auth, async (req, res) => {
+  try {
+    const accountName = String(req.body.accountName || "").trim();
+    const bankName = String(req.body.bankName || "").trim();
+    const accountNumber = String(req.body.accountNumber || "").trim();
+    const amount = Number(req.body.amount);
+
+    if (!accountName || !bankName || !/^\d{10}$/.test(accountNumber)) {
+      return res.status(400).json({
+        message: "Enter a valid account name, bank and 10-digit account number."
+      });
+    }
+
+    if (!Number.isInteger(amount) || amount < 5000) {
+      return res.status(400).json({
+        message: "Minimum withdrawal request is ₦5,000."
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO withdrawal_requests
+       (user_id, account_name, bank_name, account_number, amount)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, amount, bank_name, account_number, status, created_at`,
+      [req.user.id, accountName, bankName, accountNumber, amount]
+    );
+
+    res.status(201).json({
+      message: "Withdrawal request submitted for review.",
+      withdrawal: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Could not submit withdrawal request."
+    });
+  }
+});
+
+app.get("/api/withdrawals", auth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT id, amount, bank_name, account_number, status, created_at, reviewed_at
+       FROM withdrawal_requests
+       WHERE user_id = $1
+       ORDER BY created_at DESC`,
+      [req.user.id]
+    );
+
+    res.json({ withdrawals: result.rows });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Could not load withdrawal history."
+    });
+  }
+});
+
 app.get("/api/moderator/payments", moderatorAuth, async (req, res) => {
   try {
     const result = await pool.query(
@@ -360,7 +422,63 @@ app.patch("/api/moderator/payments/:id", moderatorAuth, async (req, res) => {
     client.release();
   }
 });
+/* MODERATOR WITHDRAWAL ROUTES */
 
+app.get("/api/moderator/withdrawals", moderatorAuth, async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT w.id, w.user_id, w.account_name, w.bank_name,
+              w.account_number, w.amount, w.status, w.created_at,
+              u.name, u.email
+       FROM withdrawal_requests w
+       JOIN users u ON u.id = w.user_id
+       ORDER BY w.created_at DESC`
+    );
+
+    res.json({ withdrawals: result.rows });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Could not load withdrawal requests."
+    });
+  }
+});
+
+app.patch("/api/moderator/withdrawals/:id", moderatorAuth, async (req, res) => {
+  const { status } = req.body;
+
+  if (!["paid", "rejected"].includes(status)) {
+    return res.status(400).json({
+      message: "Status must be paid or rejected."
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE withdrawal_requests
+       SET status = $1, reviewed_at = CURRENT_TIMESTAMP
+       WHERE id = $2 AND status = 'pending'
+       RETURNING *`,
+      [status, req.params.id]
+    );
+
+    if (!result.rows[0]) {
+      return res.status(404).json({
+        message: "Pending withdrawal request not found."
+      });
+    }
+
+    res.json({
+      message: `Withdrawal marked ${status}.`,
+      withdrawal: result.rows[0]
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      message: "Could not review withdrawal request."
+    });
+  }
+});
 async function startServer() {
   try {
     await setupDatabase();
