@@ -578,16 +578,68 @@ function showPage(page){
   window.scrollTo({top:0,behavior:"smooth"});
 }
   
-    closeAuth();  
-    await openMemberDashboard();  
-  
-  }catch(error){  
-    showMessage("authMessage",error.message,"bad");  
-  }finally{  
-    button.disabled=false;  
-    button.textContent="Create Account";  
-  }  
-});  
+    /* AUTH WINDOW */
+
+function showAuth(type){
+  document.getElementById("authOverlay").classList.add("show");
+
+  document.getElementById("loginSection").classList.toggle(
+    "hidden", type !== "login"
+  );
+
+  document.getElementById("registerSection").classList.toggle(
+    "hidden", type !== "register"
+  );
+
+  showMessage("authMessage","","");
+}
+
+function closeAuth(){
+  document.getElementById("authOverlay").classList.remove("show");
+}
+
+/* REGISTER THROUGH RENDER */
+
+document.getElementById("registerForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+
+  const button=document.getElementById("registerButton");
+  const name=document.getElementById("fullName").value.trim();
+  const email=document.getElementById("registerEmail").value.trim().toLowerCase();
+  const password=document.getElementById("registerPassword").value;
+  const confirm=document.getElementById("confirmPassword").value;
+
+  if(password!==confirm){
+    showMessage("authMessage","Passwords do not match.","bad");
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Creating account...";
+
+  try{
+    const data=await apiRequest("/api/register",{
+      method:"POST",
+      body:JSON.stringify({name,email,password})
+    });
+
+    if(!data.token){
+      throw new Error("The server did not return a login token.");
+    }
+
+    localStorage.setItem(TOKEN_KEY,data.token);
+    currentUser=data.user;
+
+    closeAuth();
+    await openMemberDashboard();
+
+  }catch(error){
+    showMessage("authMessage",error.message,"bad");
+  }finally{
+    button.disabled=false;
+    button.textContent="Create Account";
+  }
+});
   
 /* LOGIN THROUGH RENDER */  
 document.getElementById("loginForm").addEventListener("submit",async function(e){  
@@ -630,26 +682,7 @@ async function loadCurrentUser(){
   currentUser=data.user || data;  
 }  
   
-/* DASHBOARD */  
-async function openMemberDashboard(){  
-  if(!currentUser)return;  
-  
-  document.getElementById("publicSite").classList.add("hidden");  
-  document.getElementById("memberDashboard").classList.remove("hidden");  
-  
-  document.getElementById("memberName").textContent=currentUser.name || "Member";  
-  
-  // The current backend does not yet provide a wallet balance.  
-  document.getElementById("memberBalance").textContent=money(0);  
-  document.getElementById("walletBalance").textContent=money(0);  
-  document.getElementById("memberEarnings").textContent=money(0);  
-  
-  updateMembershipDisplay();  
-  renderVIP();  
-  await loadPaymentRequests();  
-  
-  showPage("home");  
-}  
+
   async function openMemberDashboard(){
   if(!currentUser)return;
 
